@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <ItemGroup>
+        <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]"/>
+    </ItemGroup>
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <Company>SkyCD</Company>
+        <Authors>SkyCD</Authors>
+        <AssemblyTitle>Advanced Disk Catalog Import</AssemblyTitle>
+        <Description>Read-only import of ElcomSoft Advanced Disk Catalog databases (*.cat, *.adc), including volumes, folder and file hierarchy, comments and categories.</Description>
+    </PropertyGroup>
+    <PropertyGroup>
+        <Version>0.1.0</Version>
+        <PackageId>SkyCD.Plugin.FileFormat.AdvancedDiskCatalog</PackageId>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageProjectUrl>https://github.com/SkyCD/SkyCD.Plugin.FileFormat.AdvancedDiskCatalog</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/SkyCD/SkyCD.Plugin.FileFormat.AdvancedDiskCatalog</RepositoryUrl>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="../../README.md;../../LICENSE" Pack="true" PackagePath="/"/>
+    </ItemGroup>
+</Project>

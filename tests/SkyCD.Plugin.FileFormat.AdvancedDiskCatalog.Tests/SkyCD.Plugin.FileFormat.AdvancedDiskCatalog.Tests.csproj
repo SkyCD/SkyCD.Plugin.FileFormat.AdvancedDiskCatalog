@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="coverlet.collector" Version="10.1.0"/>
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0"/>
+        <PackageReference Include="xunit" Version="2.9.3"/>
+        <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1"/>
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="../../src/SkyCD.Plugin.FileFormat.AdvancedDiskCatalog/SkyCD.Plugin.FileFormat.AdvancedDiskCatalog.csproj"/>
+    </ItemGroup>
+    <ItemGroup Condition="'$(SkyCdHostRoot)' == ''">
+        <Compile Remove="AdcIntegrationTests.cs"/>
+    </ItemGroup>
+    <PropertyGroup Condition="'$(SkyCdHostRoot)' != ''">
+        <NuGetLockFilePath>$(BaseIntermediateOutputPath)host.packages.lock.json</NuGetLockFilePath>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(SkyCdHostRoot)' != ''">
+        <ProjectReference Include="$(SkyCdHostRoot)/src/SkyCD.App/SkyCD.App.csproj"/>
+        <ProjectReference Include="$(SkyCdHostRoot)/tests/SkyCD.TestSupport/SkyCD.TestSupport.csproj"/>
+    </ItemGroup>
+    <ItemGroup>
+        <None Update="Fixtures\**\*">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+    </ItemGroup>
+</Project>
