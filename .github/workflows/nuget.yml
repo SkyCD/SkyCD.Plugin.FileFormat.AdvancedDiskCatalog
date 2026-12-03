@@ -40,7 +40,10 @@ jobs:
       - name: Run SkyCD host integration tests
         shell: pwsh
         run: |
-          dotnet test "tests/SkyCD.Plugin.FileFormat.AdvancedDiskCatalog.Tests/SkyCD.Plugin.FileFormat.AdvancedDiskCatalog.Tests.csproj" --configuration Release --filter FullyQualifiedName~AdcIntegrationTests "-p:SkyCdHostRoot=${{ github.workspace }}/skycd-host"
+          # Use one SDK version across the plugin and host project-reference graph.
+          $hostSdkVersion = (dotnet msbuild skycd-host/src/SkyCD.App/SkyCD.App.csproj -getProperty:SkyCdSdkVersion).Trim()
+          if ($LASTEXITCODE -ne 0 -or -not $hostSdkVersion) { throw "Unable to read the host SDK version." }
+          dotnet test "tests/SkyCD.Plugin.FileFormat.AdvancedDiskCatalog.Tests/SkyCD.Plugin.FileFormat.AdvancedDiskCatalog.Tests.csproj" --configuration Release --filter FullyQualifiedName~AdcIntegrationTests "-p:SkyCdHostRoot=${{ github.workspace }}/skycd-host" "-p:SkyCdSdkVersion=$hostSdkVersion"
 
   release:
     needs: host-integration

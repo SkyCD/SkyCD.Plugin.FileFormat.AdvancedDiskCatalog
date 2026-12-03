@@ -51,6 +51,7 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         with:
           repository: SkyCD/SkyCD
+          ref: 1f21c4d2044d01944e3ad7c17489a2eaeec64ed1
           path: skycd-host
           persist-credentials: false
       - name: Run SkyCD host integration tests
@@ -58,7 +59,10 @@ jobs:
         shell: pwsh
         run: |
           $pluginId = $env:GITHUB_REPOSITORY.Split('/')[-1]
-          dotnet test "tests/$pluginId.Tests/$pluginId.Tests.csproj" --configuration Release --filter FullyQualifiedName~AdcIntegrationTests "-p:SkyCdHostRoot=${{ github.workspace }}/skycd-host"
+          # Use one SDK version across the plugin and host project-reference graph.
+          $hostSdkVersion = (dotnet msbuild skycd-host/src/SkyCD.App/SkyCD.App.csproj -getProperty:SkyCdSdkVersion).Trim()
+          if ($LASTEXITCODE -ne 0 -or -not $hostSdkVersion) { throw "Unable to read the host SDK version." }
+          dotnet test "tests/$pluginId.Tests/$pluginId.Tests.csproj" --configuration Release --filter FullyQualifiedName~AdcIntegrationTests "-p:SkyCdHostRoot=${{ github.workspace }}/skycd-host" "-p:SkyCdSdkVersion=$hostSdkVersion"
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v7
