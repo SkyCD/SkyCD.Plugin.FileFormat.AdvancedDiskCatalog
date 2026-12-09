@@ -5,7 +5,6 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using Couchbase.Lite;
-using SkyCD.App.Views;
 using SkyCD.Couchbase.Mapping;
 using SkyCD.Documents;
 using SkyCD.Documents.Enum;
@@ -71,7 +70,9 @@ public sealed class AdcIntegrationTests
 
     private static IReadOnlyList<CatalogDocument> Extract(object payload)
     {
-        var method = typeof(MainWindow).GetMethod(
+        var importer = typeof(MainWindowViewModel).Assembly
+            .GetType("SkyCD.Presentation.Catalog.CatalogImport", throwOnError: true)!;
+        var method = importer.GetMethod(
             "ExtractCatalogEntries",
             BindingFlags.NonPublic | BindingFlags.Static)!;
         return Assert.IsAssignableFrom<IReadOnlyList<CatalogDocument>>(method.Invoke(null, [payload]));

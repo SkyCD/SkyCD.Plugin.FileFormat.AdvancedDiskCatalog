@@ -53,7 +53,7 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         with:
           repository: SkyCD/SkyCD
-          ref: 1f21c4d2044d01944e3ad7c17489a2eaeec64ed1
+          ref: main
           path: skycd-host
           persist-credentials: false
       - name: Run SkyCD host integration tests
