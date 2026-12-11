@@ -1,0 +1,32 @@
+exceptions:
+  sky_cd:
+    plugin:
+      file_format:
+        advanced_disk_catalog:
+          exceptions:
+            adc_authenticode_catalog_exception: "Šis failas yra „Windows Authenticode“ saugos katalogas. Pasirinkite „Advanced Disk Catalog“ duomenų bazę."
+            adc_category_count_mismatch_exception: "Nurodytas kategorijų skaičius neatitinka kategorijų įrašų skaičiaus."
+            adc_comment_count_mismatch_exception: "Komentarų skaičius neatitinka katalogo antraštėje nurodyto skaičiaus."
+            adc_cycle_exception: "Katalogo elementų hierarchija sudaro ciklą."
+            adc_duplicate_id_exception: "Kataloge yra pasikartojančių identifikatorių."
+            adc_empty_category_name_exception: "Katalogo kategorija neturi pavadinimo."
+            adc_empty_item_name_exception: "Katalogo elementas neturi pavadinimo."
+            adc_invalid_item_timestamp_exception: "Katalogo elemento laiko žyma netinkama."
+            adc_invalid_utf16_exception: "Kataloge yra netinkamai užkoduoto UTF-16 teksto."
+            adc_item_parent_is_not_folder_exception: "Katalogo elemento pirminis elementas nėra aplankas."
+            adc_item_parent_on_different_volume_exception: "Elementas ir jo pirminis elementas priklauso skirtingiems tomams."
+            adc_limit_exceeded_exception: "Katalogas viršija palaikomą importavimo ribą."
+            adc_malformed_offset_exception: "„Advanced Disk Catalog“ faile yra netinkamas poslinkis."
+            adc_misaligned_comment_entry_exception: "Komentaro ilgis baitais arba poslinkis yra nelyginis."
+            adc_missing_header_length_exception: "Kataloge nenurodytas ADC.Catalog antraštės ilgis."
+            adc_missing_signature_exception: "Faile nėra ADC.Catalog signatūros."
+            adc_record_count_mismatch_exception: "Nurodytas įrašų skaičius neatitinka katalogo duomenų ilgio."
+            adc_reserved_property_encoding_exception: "Katalogo savybėje naudojama rezervuota koduotė."
+            adc_truncated_record_exception: "„Advanced Disk Catalog“ failas baigiasi nebaigtu įrašu."
+            adc_unknown_item_category_exception: "Elementas nurodo kataloge nesančią kategoriją."
+            adc_unknown_item_comment_exception: "Elementas nurodo kataloge nesantį komentarą."
+            adc_unknown_item_kind_exception: "Kataloge yra nežinomo tipo elementas."
+            adc_unknown_item_parent_exception: "Elementas nurodo kataloge nesantį pirminį elementą."
+            adc_unknown_item_volume_exception: "Elementas nurodo kataloge nesantį tomą."
+            adc_unread_payload_exception: "Katalogo įraše yra netikėtų papildomų duomenų."
+            adc_unsupported_version_exception: "Palaikoma tik „Advanced Disk Catalog“ 1.x versija."
