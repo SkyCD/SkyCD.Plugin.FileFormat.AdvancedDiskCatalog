@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.Plugin.FileFormat.AdvancedDiskCatalog.Models;
 
 namespace SkyCD.Plugin.FileFormat.AdvancedDiskCatalog.Import;
 
 /// <summary>
-/// Converts a validated <see cref="AdcCatalog"/> into the shared flat node rows.
+/// Converts a validated <see cref="AdcCatalog"/> into the SDK catalog records.
 /// </summary>
 /// <remarks>
 /// Each cataloged volume becomes a <c>media</c> row; items below it become <c>folder</c> or
@@ -23,7 +24,7 @@ public static class AdcReportBuilder
     {
         ArgumentNullException.ThrowIfNull(catalog);
 
-        var rows = new List<Dictionary<string, object?>>(
+        var records = new List<CatalogRecord>(
             catalog.Volumes.Count + catalog.Items.Count);
         var categoryNames = new Dictionary<uint, string>(catalog.Categories.Count);
         foreach (var category in catalog.Categories)
@@ -47,7 +48,7 @@ public static class AdcReportBuilder
         foreach (var volume in catalog.Volumes)
         {
             var mediaId = $"media:{volume.VolumeId}";
-            rows.Add(BuildVolumeRow(volume, mediaId));
+            records.Add(BuildVolumeRow(volume, mediaId));
 
             var stack = new Stack<AdcItem>();
             AddChildren(children, stack, volume.VolumeId, 0);
@@ -57,7 +58,7 @@ public static class AdcReportBuilder
                 var kind = item.Kind == AdcItemKind.Folder ? "folder" : "file";
                 var nodeId = $"{kind}:{item.ItemId}";
                 var parentId = item.ParentId == 0 ? mediaId : $"folder:{item.ParentId}";
-                rows.Add(BuildItemRow(item, nodeId, parentId, catalog, categoryNames));
+                records.Add(BuildItemRow(item, nodeId, parentId, catalog, categoryNames));
                 AddChildren(children, stack, volume.VolumeId, item.ItemId);
             }
         }
@@ -75,10 +76,10 @@ public static class AdcReportBuilder
             CategoryCount: catalog.Categories.Count,
             CommentCount: catalog.Comments.Count);
 
-        return new AdcReportDocument(rows, summary);
+        return new AdcReportDocument(records, summary);
     }
 
-    private static Dictionary<string, object?> BuildVolumeRow(AdcVolume volume, string mediaId)
+    private static CatalogRecord BuildVolumeRow(AdcVolume volume, string mediaId)
     {
         var properties = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
         {
@@ -102,18 +103,14 @@ public static class AdcReportBuilder
             ? $"Volume {volume.VolumeId.ToString(CultureInfo.InvariantCulture)}"
             : volume.Label;
 
-        return new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
+        return new CatalogRecord(mediaId, name, CatalogRecordKind.Media)
         {
-            ["nodeId"] = mediaId,
-            ["parentId"] = null,
-            ["kind"] = "media",
-            ["name"] = name,
-            ["sizeBytes"] = "0",
-            ["properties"] = properties
+            Size = 0,
+            Properties = properties
         };
     }
 
-    private static Dictionary<string, object?> BuildItemRow(
+    private static CatalogRecord BuildItemRow(
         AdcItem item,
         string nodeId,
         string parentId,
@@ -157,14 +154,12 @@ public static class AdcReportBuilder
         AddTimestamp(properties, "AdcAccessedUtc", item.AccessedFileTime);
         WriteProperties(properties, item.Properties);
 
-        return new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
+        var kind = item.Kind == AdcItemKind.Folder ? CatalogRecordKind.Folder : CatalogRecordKind.File;
+        return new CatalogRecord(nodeId, item.Name, kind)
         {
-            ["nodeId"] = nodeId,
-            ["parentId"] = parentId,
-            ["kind"] = item.Kind == AdcItemKind.Folder ? "folder" : "file",
-            ["name"] = item.Name,
-            ["sizeBytes"] = item.SizeBytes.ToString(CultureInfo.InvariantCulture),
-            ["properties"] = properties
+            ParentId = parentId,
+            Size = item.SizeBytes <= long.MaxValue ? (long)item.SizeBytes : 0,
+            Properties = properties
         };
     }
 

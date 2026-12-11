@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using SkyCD.SDK.Capabilities.Catalog;
@@ -82,22 +81,10 @@ public sealed class AdcPlugin : IFileReader, IContentAwareFileFormatCapability
         var catalog = await Task.Run(() => AdcReader.Read(source, cancellationToken), cancellationToken);
         var report = AdcReportBuilder.Build(catalog);
 
-        foreach (var row in report.Rows)
+        foreach (var record in report.Records)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var kind = (string)row["kind"]! switch
-            {
-                "media" => CatalogRecordKind.Media,
-                "folder" => CatalogRecordKind.Folder,
-                _ => CatalogRecordKind.File
-            };
-            yield return new CatalogRecord((string)row["nodeId"]!, (string)row["name"]!, kind)
-            {
-                ParentId = (string?)row["parentId"],
-                Size = long.TryParse((string)row["sizeBytes"]!, NumberStyles.None, CultureInfo.InvariantCulture,
-                    out var size) ? size : 0,
-                Properties = (Dictionary<string, object?>)row["properties"]!
-            };
+            yield return record;
         }
 
         cancellationToken.ThrowIfCancellationRequested();
