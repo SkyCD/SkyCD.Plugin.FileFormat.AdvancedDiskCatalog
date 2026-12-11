@@ -1,0 +1,32 @@
+exceptions:
+  sky_cd:
+    plugin:
+      file_format:
+        advanced_disk_catalog:
+          exceptions:
+            adc_authenticode_catalog_exception: "This file is a Windows Authenticode security catalog. Select an Advanced Disk Catalog database."
+            adc_category_count_mismatch_exception: "The declared category count does not match the number of category records."
+            adc_comment_count_mismatch_exception: "The number of comments does not match the catalog header."
+            adc_cycle_exception: "The catalog item hierarchy contains a cycle."
+            adc_duplicate_id_exception: "The catalog contains duplicate identifiers."
+            adc_empty_category_name_exception: "A catalog category has no name."
+            adc_empty_item_name_exception: "A catalog item has no name."
+            adc_invalid_item_timestamp_exception: "A catalog item contains an invalid timestamp."
+            adc_invalid_utf16_exception: "The catalog contains invalid UTF-16 text."
+            adc_item_parent_is_not_folder_exception: "The parent of a catalog item is not a folder."
+            adc_item_parent_on_different_volume_exception: "An item and its parent belong to different volumes."
+            adc_limit_exceeded_exception: "The catalog exceeds a supported import limit."
+            adc_malformed_offset_exception: "The Advanced Disk Catalog file contains an invalid offset."
+            adc_misaligned_comment_entry_exception: "A comment has an odd byte length or offset."
+            adc_missing_header_length_exception: "The catalog is missing the length of its ADC.Catalog header."
+            adc_missing_signature_exception: "The file is missing the ADC.Catalog signature."
+            adc_record_count_mismatch_exception: "The declared record count does not match the length of the catalog data."
+            adc_reserved_property_encoding_exception: "A catalog property uses a reserved encoding."
+            adc_truncated_record_exception: "The Advanced Disk Catalog file ends in the middle of a record."
+            adc_unknown_item_category_exception: "An item references a category that is missing from the catalog."
+            adc_unknown_item_comment_exception: "An item references a comment that is missing from the catalog."
+            adc_unknown_item_kind_exception: "The catalog contains an item with an unknown type."
+            adc_unknown_item_parent_exception: "An item references a parent that is missing from the catalog."
+            adc_unknown_item_volume_exception: "An item references a volume that is missing from the catalog."
+            adc_unread_payload_exception: "A catalog record contains unexpected extra data."
+            adc_unsupported_version_exception: "Only Advanced Disk Catalog version 1.x is supported."
