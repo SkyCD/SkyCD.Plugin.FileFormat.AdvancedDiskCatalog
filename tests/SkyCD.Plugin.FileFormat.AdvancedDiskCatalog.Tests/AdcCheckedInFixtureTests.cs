@@ -55,8 +55,8 @@ public sealed class AdcCheckedInFixtureTests
         Assert.False(document.Summary.IsPartialReport);
         Assert.Empty(document.Summary.SkippedReasons);
 
-        var rowsById = document.Rows.ToDictionary(row => row["nodeId"]!.ToString()!);
-        var media = document.Rows.Where(row => Kind(row) == "media").ToList();
+        var rowsById = document.Records.ToDictionary(row => row.Id);
+        var media = document.Records.Where(row => row.Kind == CatalogRecordKind.Media).ToList();
         var expectedVolumes = fixture.GetProperty("volumes").EnumerateArray().ToList();
         Assert.Equal(expectedVolumes.Count, media.Count);
         Assert.Equal(expectedVolumes.Count, document.Summary.VolumeCount);
@@ -64,9 +64,9 @@ public sealed class AdcCheckedInFixtureTests
         foreach (var expectedVolume in expectedVolumes)
         {
             var id = expectedVolume.GetProperty("id").GetUInt32().ToString();
-            var row = Assert.Single(media, candidate => Props(candidate)["AdcVolumeId"]?.ToString() == id);
-            var properties = Props(row);
-            Assert.Equal(expectedVolume.GetProperty("label").GetString(), row["name"]?.ToString());
+            var row = Assert.Single(media, candidate => candidate.Properties["AdcVolumeId"]?.ToString() == id);
+            var properties = row.Properties;
+            Assert.Equal(expectedVolume.GetProperty("label").GetString(), row.Name);
             Assert.Equal(expectedVolume.GetProperty("type").GetString(), properties["AdcVolumeType"]?.ToString());
             Assert.Equal(
                 expectedVolume.GetProperty("typeCode").GetByte().ToString(),
@@ -99,14 +99,14 @@ public sealed class AdcCheckedInFixtureTests
         foreach (var expected in entries)
         {
             var id = expected.GetProperty("id").GetUInt32().ToString();
-            var row = Assert.Single(document.Rows, candidate =>
-                Kind(candidate) is "file" or "folder" &&
-                Props(candidate)["AdcItemId"]?.ToString() == id);
-            var properties = Props(row);
+            var row = Assert.Single(document.Records, candidate =>
+                candidate.Kind is CatalogRecordKind.File or CatalogRecordKind.Folder &&
+                candidate.Properties["AdcItemId"]?.ToString() == id);
+            var properties = row.Properties;
 
-            Assert.Equal(expected.GetProperty("kind").GetString(), Kind(row));
-            Assert.Equal(expected.GetProperty("name").GetString(), row["name"]?.ToString());
-            Assert.Equal(expected.GetProperty("sizeBytes").GetString(), row["sizeBytes"]?.ToString());
+            Assert.Equal(expected.GetProperty("kind").GetString(), row.Kind.ToString().ToLowerInvariant());
+            Assert.Equal(expected.GetProperty("name").GetString(), row.Name);
+            Assert.Equal(expected.GetProperty("sizeBytes").GetString(), row.Size.ToString(System.Globalization.CultureInfo.InvariantCulture));
             Assert.Equal(
                 expected.GetProperty("volumeId").GetUInt32().ToString(),
                 properties["AdcVolumeId"]?.ToString());
@@ -121,7 +121,7 @@ public sealed class AdcCheckedInFixtureTests
             var expectedParentNode = expectedParentId == 0
                 ? $"media:{expected.GetProperty("volumeId").GetUInt32()}"
                 : $"folder:{expectedParentId}";
-            Assert.Equal(expectedParentNode, row["parentId"]?.ToString());
+            Assert.Equal(expectedParentNode, row.ParentId);
 
             AssertOptional(properties, "Comments", expected, "comment");
             AssertOptional(properties, "AdcCreatedUtc", expected, "createdUtc");
@@ -189,13 +189,8 @@ public sealed class AdcCheckedInFixtureTests
             .Clone();
     }
 
-    private static string? Kind(Dictionary<string, object?> row) => row["kind"]?.ToString();
-
-    private static Dictionary<string, object?> Props(Dictionary<string, object?> row) =>
-        (Dictionary<string, object?>)row["properties"]!;
-
     private static void AssertOptional(
-        Dictionary<string, object?> properties,
+        IReadOnlyDictionary<string, object?> properties,
         string propertyKey,
         JsonElement expected,
         string expectedKey)
@@ -210,7 +205,7 @@ public sealed class AdcCheckedInFixtureTests
         Assert.Equal(value.GetString(), properties[propertyKey]?.ToString());
     }
 
-    private static void AssertProperties(JsonElement expected, Dictionary<string, object?> properties)
+    private static void AssertProperties(JsonElement expected, IReadOnlyDictionary<string, object?> properties)
     {
         var expectedProperties = expected.EnumerateObject().ToList();
         foreach (var property in expectedProperties)
@@ -225,15 +220,15 @@ public sealed class AdcCheckedInFixtureTests
     }
 
     private static string PathOf(
-        Dictionary<string, object?> row,
-        Dictionary<string, Dictionary<string, object?>> rowsById)
+        CatalogRecord row,
+        Dictionary<string, CatalogRecord> rowsById)
     {
-        var segments = new List<string> { row["name"]!.ToString()! };
-        var parentId = row["parentId"]?.ToString();
+        var segments = new List<string> { row.Name };
+        var parentId = row.ParentId;
         while (!string.IsNullOrWhiteSpace(parentId) && rowsById.TryGetValue(parentId, out var parent))
         {
-            segments.Insert(0, parent["name"]!.ToString()!);
-            parentId = parent["parentId"]?.ToString();
+            segments.Insert(0, parent.Name);
+            parentId = parent.ParentId;
         }
 
         return string.Join("/", segments);
