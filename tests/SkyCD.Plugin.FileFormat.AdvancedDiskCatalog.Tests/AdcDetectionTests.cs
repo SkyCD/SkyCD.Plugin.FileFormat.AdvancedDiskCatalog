@@ -1,5 +1,4 @@
 using System.IO;
-using System.Threading.Tasks;
 using Xunit;
 
 namespace SkyCD.Plugin.FileFormat.AdvancedDiskCatalog.Tests;
@@ -81,17 +80,9 @@ public sealed class AdcDetectionTests
     }
 
     [Fact]
-    public async Task WriteAsync_IsRejected()
+    public void Capability_IsReadOnly()
     {
-        var result = await plugin.WriteAsync(new SkyCD.SDK.Capabilities.FileFormats.FileFormatWriteRequest
-        {
-            FormatId = "advanced-disk-catalog",
-            Target = new MemoryStream(),
-            Payload = new object()
-        });
-
-        Assert.False(result.Success);
-        Assert.Contains("read-only", result.Error);
+        Assert.False(plugin.SupportedFormat.CanWrite);
     }
 
     private static MemoryStream StreamOf(byte[] bytes) => new(bytes, writable: false);

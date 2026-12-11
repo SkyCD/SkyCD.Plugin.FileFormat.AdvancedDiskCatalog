@@ -4,8 +4,10 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
+using SkyCD.SDK.Capabilities.Catalog;
 using Xunit;
-using SkyCD.Plugin.FileFormat.AdvancedDiskCatalog.Models;
+using SkyCD.Plugin.FileFormat.AdvancedDiskCatalog.Import;
+using SkyCD.Plugin.FileFormat.AdvancedDiskCatalog.Parsing;
 
 namespace SkyCD.Plugin.FileFormat.AdvancedDiskCatalog.Tests;
 
@@ -16,6 +18,22 @@ namespace SkyCD.Plugin.FileFormat.AdvancedDiskCatalog.Tests;
 public sealed class AdcCheckedInFixtureTests
 {
     private readonly AdcPlugin plugin = new();
+
+    [Fact]
+    public async Task ReadAsync_ProjectsHierarchyAndSummary()
+    {
+        var (records, metadata) = plugin.ReadAsync(FixturePath("nested.cat"));
+        var byId = new Dictionary<string, CatalogRecord>();
+        await foreach (var record in records)
+        {
+            byId.Add(record.Id, record);
+        }
+
+        Assert.Contains(byId.Values, record => record.Name == "main.cs" && record.ParentId is not null &&
+            byId.ContainsKey(record.ParentId));
+        var summary = Assert.IsType<JsonElement>(metadata["advancedDiskCatalogImportSummary"]);
+        Assert.Equal(byId.Count, summary.GetProperty("importedRecordsCount").GetInt32());
+    }
 
     [Theory]
     [InlineData("empty.cat")]
@@ -28,9 +46,7 @@ public sealed class AdcCheckedInFixtureTests
         var bytes = await File.ReadAllBytesAsync(FixturePath(fileName));
 
         using var stream = new MemoryStream(bytes, writable: false);
-        var result = await plugin.ReadAsync(AdcFixtures.ReadRequest(stream, fileName));
-        Assert.True(result.Success, result.Error);
-        var document = Assert.IsType<AdcReportDocument>(result.Payload);
+        var document = AdcReportBuilder.Build(AdcReader.Read(stream));
 
         Assert.Equal(fixture.GetProperty("recordCount").GetInt32(), document.Summary.TotalRecordsRead);
         Assert.Equal(fixture.GetProperty("commentCount").GetInt32(), document.Summary.CommentCount);
@@ -146,10 +162,15 @@ public sealed class AdcCheckedInFixtureTests
             Assert.False(plugin.CanHandleContent(detectionStream, Path.GetFileName(fixtureName)));
         }
 
-        using var stream = new MemoryStream(bytes, writable: false);
-        var result = await plugin.ReadAsync(AdcFixtures.ReadRequest(stream, Path.GetFileName(fixtureName)));
-        Assert.False(result.Success);
-        Assert.Contains(expectedError, result.Error);
+        var (records, _) = plugin.ReadAsync(FixturePath(fixtureName));
+        var exception = await Record.ExceptionAsync(async () =>
+        {
+            await foreach (var record in records)
+            {
+            }
+        });
+        Assert.NotNull(exception);
+        Assert.Contains(expectedError, exception.Message);
     }
 
     internal static string FixturePath(string name)

@@ -150,7 +150,7 @@ public sealed class AdcReaderTests
             Name = "orphan.txt"
         });
 
-        Assert.Throws<AdcCorruptException>(() => AdcReader.Read(StreamOf(AdcFixtureWriter.Write(catalog))));
+        Assert.ThrowsAny<AdcCorruptException>(() => AdcReader.Read(StreamOf(AdcFixtureWriter.Write(catalog))));
     }
 
     [Fact]
@@ -175,7 +175,7 @@ public sealed class AdcReaderTests
             Name = "child.txt"
         });
 
-        Assert.Throws<AdcCorruptException>(() => AdcReader.Read(StreamOf(AdcFixtureWriter.Write(catalog))));
+        Assert.ThrowsAny<AdcCorruptException>(() => AdcReader.Read(StreamOf(AdcFixtureWriter.Write(catalog))));
     }
 
     [Fact]
@@ -191,7 +191,7 @@ public sealed class AdcReaderTests
             Name = "orphan.txt"
         });
 
-        Assert.Throws<AdcCorruptException>(() => AdcReader.Read(StreamOf(AdcFixtureWriter.Write(catalog))));
+        Assert.ThrowsAny<AdcCorruptException>(() => AdcReader.Read(StreamOf(AdcFixtureWriter.Write(catalog))));
     }
 
     [Fact]
@@ -235,7 +235,7 @@ public sealed class AdcReaderTests
         bytes[nameOffset + 2] = 0x00;
         bytes[nameOffset + 3] = 0xD8;
 
-        Assert.Throws<AdcCorruptException>(() => AdcReader.Read(StreamOf(bytes)));
+        Assert.ThrowsAny<AdcCorruptException>(() => AdcReader.Read(StreamOf(bytes)));
     }
 
     [Fact]
@@ -253,7 +253,7 @@ public sealed class AdcReaderTests
             CreatedFileTime = ulong.MaxValue
         });
 
-        Assert.Throws<AdcCorruptException>(() => AdcReader.Read(StreamOf(AdcFixtureWriter.Write(catalog))));
+        Assert.ThrowsAny<AdcCorruptException>(() => AdcReader.Read(StreamOf(AdcFixtureWriter.Write(catalog))));
     }
 
     [Fact]
@@ -330,7 +330,7 @@ public sealed class AdcReaderTests
             CategoryIds = { 7 }
         });
 
-        Assert.Throws<AdcCorruptException>(() => AdcReader.Read(StreamOf(AdcFixtureWriter.Write(catalog))));
+        Assert.ThrowsAny<AdcCorruptException>(() => AdcReader.Read(StreamOf(AdcFixtureWriter.Write(catalog))));
     }
 
     [Fact]
@@ -348,7 +348,7 @@ public sealed class AdcReaderTests
             CommentIndex = 1
         });
 
-        Assert.Throws<AdcCorruptException>(() => AdcReader.Read(StreamOf(AdcFixtureWriter.Write(catalog))));
+        Assert.ThrowsAny<AdcCorruptException>(() => AdcReader.Read(StreamOf(AdcFixtureWriter.Write(catalog))));
     }
 
     private static MemoryStream StreamOf(byte[] bytes) => new(bytes, writable: false);

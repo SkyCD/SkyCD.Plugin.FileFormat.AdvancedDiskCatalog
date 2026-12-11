@@ -36,12 +36,7 @@ public sealed class AdcIntegrationTests
     [Fact]
     public async Task ReadAsync_PersistsAndReopensHierarchy()
     {
-        var plugin = new AdcPlugin();
-        using var stream = new MemoryStream(AdcFixtureWriter.Write(AdcFixtures.NestedCatalog()), writable: false);
-        var result = await plugin.ReadAsync(AdcFixtures.ReadRequest(stream, "nested.cat"));
-        Assert.True(result.Success, result.Error);
-
-        var documents = Extract(result.Payload!);
+        var documents = await ReadDocumentsAsync(AdcFixtureWriter.Write(AdcFixtures.NestedCatalog()));
         Assert.Contains(documents, document => document.Name == "Empty" && document.Type == CatalogDocumentType.Folder);
         Assert.Contains(documents, document => document.Name == "main.cs" && document.Type == CatalogDocumentType.File);
 
@@ -55,12 +50,7 @@ public sealed class AdcIntegrationTests
     [Fact]
     public async Task ReadAsync_DuplicateBasenames_KeepDistinctParents()
     {
-        var plugin = new AdcPlugin();
-        using var stream = new MemoryStream(AdcFixtureWriter.Write(AdcFixtures.CommentsCatalog()), writable: false);
-        var result = await plugin.ReadAsync(AdcFixtures.ReadRequest(stream, "comments.cat"));
-        Assert.True(result.Success, result.Error);
-
-        var documents = Extract(result.Payload!);
+        var documents = await ReadDocumentsAsync(AdcFixtureWriter.Write(AdcFixtures.CommentsCatalog()));
         var duplicates = documents.Where(document => document.Name == "setup.exe").ToList();
         Assert.Equal(2, duplicates.Count);
         Assert.Equal(2, duplicates.Select(document => document.ParentId).Distinct().Count());
@@ -68,14 +58,22 @@ public sealed class AdcIntegrationTests
         Persist(documents);
     }
 
-    private static IReadOnlyList<CatalogDocument> Extract(object payload)
+    private static async Task<IReadOnlyList<CatalogDocument>> ReadDocumentsAsync(byte[] payload)
     {
-        var importer = typeof(MainWindowViewModel).Assembly
-            .GetType("SkyCD.Presentation.Catalog.CatalogImport", throwOnError: true)!;
-        var method = importer.GetMethod(
-            "ExtractCatalogEntries",
-            BindingFlags.NonPublic | BindingFlags.Static)!;
-        return Assert.IsAssignableFrom<IReadOnlyList<CatalogDocument>>(method.Invoke(null, [payload]));
+        using var workspace = new TestWorkspace();
+        var path = Path.Combine(workspace.Root, "catalog.cat");
+        await File.WriteAllBytesAsync(path, payload);
+        var (records, _) = new AdcPlugin().ReadAsync(path);
+        var projection = typeof(MainWindowViewModel).Assembly
+            .GetType("SkyCD.Presentation.Catalog.CatalogRecordProjection", throwOnError: true)!;
+        var import = projection.GetMethod("Import", BindingFlags.Public | BindingFlags.Static)!;
+        var documents = new List<CatalogDocument>();
+        await foreach (var record in records)
+        {
+            documents.Add(Assert.IsType<CatalogDocument>(import.Invoke(null, [record])));
+        }
+
+        return documents;
     }
 
     private static void Persist(IReadOnlyList<CatalogDocument> documents, Action<MainWindowViewModel>? verify = null)

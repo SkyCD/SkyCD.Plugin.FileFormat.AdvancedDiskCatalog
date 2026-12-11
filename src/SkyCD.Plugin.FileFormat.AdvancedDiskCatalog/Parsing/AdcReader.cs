@@ -109,20 +109,18 @@ public static class AdcReader
 
             if (position != payloadEnd)
             {
-                throw new AdcCorruptException($"record {index} has {payloadEnd - position} unread payload bytes.");
+                throw new AdcUnreadPayloadException(index, payloadEnd - position);
             }
         }
 
         if (position != header.CommentTableOffset)
         {
-            throw new AdcCorruptException(
-                $"record count {header.RecordCount} does not match the body length.");
+            throw new AdcRecordCountMismatchException(header.RecordCount);
         }
 
         if (catalog.Categories.Count != header.CategoryCount)
         {
-            throw new AdcCorruptException(
-                $"category count {header.CategoryCount} does not match the {catalog.Categories.Count} category records.");
+            throw new AdcCategoryCountMismatchException(header.CategoryCount, catalog.Categories.Count);
         }
 
         catalog.Comments.AddRange(ReadComments(data, header));
@@ -137,14 +135,14 @@ public static class AdcReader
 
         if (ReadUInt32(data, 0) != AdcFormat.SignatureLength)
         {
-            throw new AdcCorruptException("missing the ADC.Catalog header length.");
+            throw new AdcMissingHeaderLengthException();
         }
 
         for (var i = 0; i < AdcFormat.Signature.Length; i++)
         {
             if (data[AdcFormat.SignatureOffset + i] != AdcFormat.Signature[i])
             {
-                throw new AdcCorruptException("missing the ADC.Catalog signature.");
+                throw new AdcMissingSignatureException();
             }
         }
 
@@ -235,7 +233,7 @@ public static class AdcReader
         var kind = ReadByte(data, ref position, limit, recordIndex, "item kind");
         if (kind > (byte)AdcItemKind.Folder)
         {
-            throw new AdcCorruptException($"item {item.ItemId} has unknown kind {kind}.");
+            throw new AdcUnknownItemKindException(item.ItemId, kind);
         }
 
         item.Kind = (AdcItemKind)kind;
@@ -263,7 +261,7 @@ public static class AdcReader
         item.Name = ReadUtf16String(data, ref position, limit, recordIndex, "item name");
         if (item.Name.Length == 0)
         {
-            throw new AdcCorruptException($"item {item.ItemId} has an empty name.");
+            throw new AdcEmptyItemNameException(item.ItemId);
         }
 
         ReadProperties(data, ref position, limit, recordIndex, item.Properties, unsupported);
@@ -282,7 +280,7 @@ public static class AdcReader
         category.Name = ReadUtf16String(data, ref position, limit, recordIndex, "category name");
         if (category.Name.Length == 0)
         {
-            throw new AdcCorruptException($"category {category.CategoryId} has an empty name.");
+            throw new AdcEmptyCategoryNameException(category.CategoryId);
         }
 
         return category;
@@ -330,8 +328,7 @@ public static class AdcReader
                     target.Add(new AdcProperty(id, blob));
                     break;
                 default:
-                    throw new AdcCorruptException(
-                        $"property descriptor 0x{descriptor:X2} uses the reserved encoding.");
+                    throw new AdcReservedPropertyEncodingException(descriptor);
             }
 
             unsupported.Add($"property:0x{descriptor:X2}");
@@ -353,7 +350,7 @@ public static class AdcReader
         var count = ReadUInt32(data, tableStart);
         if (count != header.CommentCount)
         {
-            throw new AdcCorruptException("comment table count does not match the header.");
+            throw new AdcCommentCountMismatchException();
         }
 
         var entryArrayBytes = 4L + ((long)count * 8);
@@ -378,7 +375,7 @@ public static class AdcReader
 
             if ((offset & 1) != 0 || (length & 1) != 0)
             {
-                throw new AdcCorruptException("comment entry has an odd byte length or offset.");
+                throw new AdcMisalignedCommentEntryException();
             }
 
             if (length / 2 > AdcFormat.MaxStringChars)
@@ -408,22 +405,19 @@ public static class AdcReader
         {
             if (!volumesById.ContainsKey(item.VolumeId))
             {
-                throw new AdcCorruptException(
-                    $"item {item.ItemId} references unknown volume {item.VolumeId}.");
+                throw new AdcUnknownItemVolumeException(item.ItemId, item.VolumeId);
             }
 
             if (item.CommentIndex > (uint)catalog.Comments.Count)
             {
-                throw new AdcCorruptException(
-                    $"item {item.ItemId} references unknown comment {item.CommentIndex}.");
+                throw new AdcUnknownItemCommentException(item.ItemId, item.CommentIndex);
             }
 
             foreach (var categoryId in item.CategoryIds)
             {
                 if (!categoriesById.ContainsKey(categoryId))
                 {
-                    throw new AdcCorruptException(
-                        $"item {item.ItemId} references unknown category {categoryId}.");
+                    throw new AdcUnknownItemCategoryException(item.ItemId, categoryId);
                 }
             }
 
@@ -434,20 +428,17 @@ public static class AdcReader
 
             if (!itemsById.TryGetValue(item.ParentId, out var parent))
             {
-                throw new AdcCorruptException(
-                    $"item {item.ItemId} references unknown parent {item.ParentId}.");
+                throw new AdcUnknownItemParentException(item.ItemId, item.ParentId);
             }
 
             if (parent.Kind != AdcItemKind.Folder)
             {
-                throw new AdcCorruptException(
-                    $"item {item.ItemId} parent {item.ParentId} is not a folder.");
+                throw new AdcItemParentIsNotFolderException(item.ItemId, item.ParentId);
             }
 
             if (parent.VolumeId != item.VolumeId)
             {
-                throw new AdcCorruptException(
-                    $"item {item.ItemId} parent {item.ParentId} belongs to another volume.");
+                throw new AdcItemParentOnDifferentVolumeException(item.ItemId, item.ParentId);
             }
         }
 
@@ -515,7 +506,7 @@ public static class AdcReader
         }
         catch (ArgumentOutOfRangeException)
         {
-            throw new AdcCorruptException($"item {itemId} has an invalid {field} timestamp.");
+            throw new AdcInvalidItemTimestampException(itemId, field);
         }
     }
 
@@ -547,7 +538,7 @@ public static class AdcReader
         }
         catch (DecoderFallbackException)
         {
-            throw new AdcCorruptException($"{what} is not valid UTF-16.");
+            throw new AdcInvalidUtf16Exception(what);
         }
     }
 
