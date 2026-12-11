@@ -1,5 +1,11 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Runtime.CompilerServices;
+using System.Text.Json;
+using SkyCD.SDK.Capabilities.Catalog;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.FileFormats;
@@ -17,7 +23,7 @@ namespace SkyCD.Plugin.FileFormat.AdvancedDiskCatalog;
 /// recognized from their DER-encoded PKCS#7 SignedData header and rejected before format parsing.
 /// The decoder is documented in <c>FORMAT.md</c>.
 /// </remarks>
-public sealed class AdcPlugin : IFileFormatPluginCapability, IContentAwareFileFormatCapability
+public sealed class AdcPlugin : IFileReader, IContentAwareFileFormatCapability
 {
     public FileFormatDescriptor SupportedFormat =>
         new(
@@ -58,49 +64,43 @@ public sealed class AdcPlugin : IFileFormatPluginCapability, IContentAwareFileFo
         }
     }
 
-    public async Task<FileFormatReadResult> ReadAsync(
-        FileFormatReadRequest request,
-        CancellationToken cancellationToken = default)
+    public FileReadResult ReadAsync(string sourcePath, CancellationToken cancellationToken = default)
     {
-        try
-        {
-            request.Progress?.Report(10);
-            var catalog = await Task.Run(
-                () => AdcReader.Read(request.Source, cancellationToken),
-                cancellationToken);
-            request.Progress?.Report(80);
-
-            var document = AdcReportBuilder.Build(catalog);
-            request.Progress?.Report(100);
-
-            return new FileFormatReadResult
-            {
-                Success = true,
-                Payload = document
-            };
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception exception)
-        {
-            return new FileFormatReadResult
-            {
-                Success = false,
-                Error = exception.Message
-            };
-        }
+        var metadata = new Dictionary<string, object?>(StringComparer.Ordinal);
+        return new FileReadResult(ReadRecordsAsync(sourcePath, metadata, cancellationToken),
+            new ReadOnlyDictionary<string, object?>(metadata));
     }
 
-    public Task<FileFormatWriteResult> WriteAsync(
-        FileFormatWriteRequest request,
-        CancellationToken cancellationToken = default)
+    private static async IAsyncEnumerable<CatalogRecord> ReadRecordsAsync(
+        string sourcePath,
+        Dictionary<string, object?> metadata,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        return Task.FromResult(new FileFormatWriteResult
+        cancellationToken.ThrowIfCancellationRequested();
+        await using var source = new FileStream(sourcePath, FileMode.Open, FileAccess.Read, FileShare.Read,
+            bufferSize: 4096, useAsync: true);
+        var catalog = await Task.Run(() => AdcReader.Read(source, cancellationToken), cancellationToken);
+        var report = AdcReportBuilder.Build(catalog);
+
+        foreach (var row in report.Rows)
         {
-            Success = false,
-            Error = "Advanced Disk Catalog import is read-only."
-        });
+            cancellationToken.ThrowIfCancellationRequested();
+            var kind = (string)row["kind"]! switch
+            {
+                "media" => CatalogRecordKind.Media,
+                "folder" => CatalogRecordKind.Folder,
+                _ => CatalogRecordKind.File
+            };
+            yield return new CatalogRecord((string)row["nodeId"]!, (string)row["name"]!, kind)
+            {
+                ParentId = (string?)row["parentId"],
+                Size = long.TryParse((string)row["sizeBytes"]!, NumberStyles.None, CultureInfo.InvariantCulture,
+                    out var size) ? size : 0,
+                Properties = (Dictionary<string, object?>)row["properties"]!
+            };
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+        metadata["advancedDiskCatalogImportSummary"] = JsonSerializer.SerializeToElement(report.Summary, JsonSerializerOptions.Web);
     }
 }

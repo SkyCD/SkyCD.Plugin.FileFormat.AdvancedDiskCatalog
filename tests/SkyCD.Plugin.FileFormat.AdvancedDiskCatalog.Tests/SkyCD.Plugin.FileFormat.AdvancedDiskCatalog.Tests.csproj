@@ -18,7 +18,7 @@
         <Compile Remove="AdcIntegrationTests.cs"/>
     </ItemGroup>
     <PropertyGroup Condition="'$(SkyCdHostRoot)' != ''">
-        <NuGetLockFilePath>$(BaseIntermediateOutputPath)host.packages.lock.json</NuGetLockFilePath>
+        <NuGetLockFilePath>$(MSBuildProjectDirectory)/obj/host.packages.lock.json</NuGetLockFilePath>
     </PropertyGroup>
     <ItemGroup Condition="'$(SkyCdHostRoot)' != ''">
         <ProjectReference Include="$(SkyCdHostRoot)/src/SkyCD.App/SkyCD.App.csproj"/>

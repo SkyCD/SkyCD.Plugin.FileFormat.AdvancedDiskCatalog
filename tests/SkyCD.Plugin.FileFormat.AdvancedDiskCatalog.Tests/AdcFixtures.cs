@@ -4,7 +4,6 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using SkyCD.SDK.Capabilities.FileFormats;
 using SkyCD.Plugin.FileFormat.AdvancedDiskCatalog;
 using SkyCD.Plugin.FileFormat.AdvancedDiskCatalog.Models;
 
@@ -313,17 +312,6 @@ public static class AdcFixtures
         };
 
         return JsonSerializer.Serialize(manifest, new JsonSerializerOptions { WriteIndented = true }) + "\n";
-    }
-
-    public static FileFormatReadRequest ReadRequest(Stream source, string fileName = "catalog.cat")
-    {
-        return new FileFormatReadRequest
-        {
-            Source = source,
-            FormatId = "advanced-disk-catalog",
-            FileName = fileName,
-            SourcePath = fileName
-        };
     }
 
     public static void WriteAll(string directory)
