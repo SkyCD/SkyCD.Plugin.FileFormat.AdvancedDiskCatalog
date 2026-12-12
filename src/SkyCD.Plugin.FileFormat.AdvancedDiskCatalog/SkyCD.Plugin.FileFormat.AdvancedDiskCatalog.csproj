@@ -13,7 +13,7 @@
         <Description>Read-only import of ElcomSoft Advanced Disk Catalog databases (*.cat, *.adc), including volumes, folder and file hierarchy, comments and categories.</Description>
     </PropertyGroup>
     <PropertyGroup>
-        <Version>0.1.0</Version>
+        <Version>0.1.1</Version>
         <PackageId>SkyCD.Plugin.FileFormat.AdvancedDiskCatalog</PackageId>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
