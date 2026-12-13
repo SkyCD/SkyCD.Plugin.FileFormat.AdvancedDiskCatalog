@@ -55,8 +55,8 @@
       },
       "SkyCD.SDK": {
         "type": "Transitive",
-        "resolved": "3.0.0-alpha.61",
-        "contentHash": "7VcuySQOqGC2stH6n6DHhqHhQ0WeggWhbBvwjMf7YzFuCqNGmyyZ5Vrah38VMvpfVXxYO30aX44kykQylU23+w=="
+        "resolved": "3.0.0-alpha.69",
+        "contentHash": "f66Qspm2xgDoM9WgdtcIHzlGk5rnu6z3zJ4FrkgwGVMHkX+mTOZIxmVjxKfeIQR8wLeL2rWCpLIGz06uaIbNXw=="
       },
       "xunit.abstractions": {
         "type": "Transitive",
@@ -101,7 +101,7 @@
       "skycd.plugin.fileformat.advanceddiskcatalog": {
         "type": "Project",
         "dependencies": {
-          "SkyCD.SDK": "[3.0.0-alpha.61, 3.0.0-alpha.61]"
+          "SkyCD.SDK": "[3.0.0-alpha.69, 3.0.0-alpha.69]"
         }
       }
     }
