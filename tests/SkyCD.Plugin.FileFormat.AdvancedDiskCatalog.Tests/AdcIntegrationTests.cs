@@ -65,8 +65,7 @@ public sealed class AdcIntegrationTests
         var path = Path.Combine(workspace.Root, "catalog.cat");
         await File.WriteAllBytesAsync(path, payload);
         var (records, _) = new AdcPlugin().ReadAsync(path);
-        var projection = Assembly.Load("SkyCD.Core")
-            .GetType("SkyCD.Core.Catalog.CatalogRecordProjection", throwOnError: true)!;
+        var projection = Type.GetType("SkyCD.Core.Catalog.CatalogRecordProjection, SkyCD.Core", throwOnError: true)!;
         var import = projection.GetMethod("Import", BindingFlags.Public | BindingFlags.Static)!;
         var documents = new List<CatalogDocument>();
         await foreach (var record in records)
