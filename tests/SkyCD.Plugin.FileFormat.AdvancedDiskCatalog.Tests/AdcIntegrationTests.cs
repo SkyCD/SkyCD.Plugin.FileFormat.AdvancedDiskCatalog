@@ -5,7 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using Couchbase.Lite;
-using SkyCD.Couchbase.Mapping;
+using SkyCD.Database.CouchbaseLite.Mapping;
 using SkyCD.Documents;
 using SkyCD.Documents.Enum;
 using SkyCD.Documents.Repository;
@@ -14,6 +14,7 @@ using SkyCD.Plugin.Runtime.Factories;
 using SkyCD.Presentation.ViewModels;
 using SkyCD.TestSupport;
 using Xunit;
+using CblDatabase = Couchbase.Lite.Database;
 
 namespace SkyCD.Plugin.FileFormat.AdvancedDiskCatalog.Tests;
 
@@ -64,8 +65,7 @@ public sealed class AdcIntegrationTests
         var path = Path.Combine(workspace.Root, "catalog.cat");
         await File.WriteAllBytesAsync(path, payload);
         var (records, _) = new AdcPlugin().ReadAsync(path);
-        var projection = typeof(MainWindowViewModel).Assembly
-            .GetType("SkyCD.Presentation.Catalog.CatalogRecordProjection", throwOnError: true)!;
+        var projection = Type.GetType("SkyCD.Core.Catalog.CatalogRecordProjection, SkyCD.Core", throwOnError: true)!;
         var import = projection.GetMethod("Import", BindingFlags.Public | BindingFlags.Static)!;
         var documents = new List<CatalogDocument>();
         await foreach (var record in records)
@@ -81,7 +81,7 @@ public sealed class AdcIntegrationTests
         using var workspace = new TestWorkspace();
         var directory = workspace.Root;
 
-        using (var database = new Database("catalog", new DatabaseConfiguration { Directory = directory }))
+        using (var database = new CblDatabase("catalog", new DatabaseConfiguration { Directory = directory }))
         {
             var collection = database.GetDefaultCollection();
             foreach (var entry in documents)
@@ -91,7 +91,7 @@ public sealed class AdcIntegrationTests
             }
         }
 
-        using var reopened = new Database("catalog", new DatabaseConfiguration { Directory = directory });
+        using var reopened = new CblDatabase("catalog", new DatabaseConfiguration { Directory = directory });
         var reopenedCollection = reopened.GetDefaultCollection();
         foreach (var entry in documents)
         {
