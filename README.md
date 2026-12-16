@@ -94,5 +94,3 @@ Not supported:
   [FORMAT.md](src/SkyCD.Plugin.FileFormat.AdvancedDiskCatalog/FORMAT.md). The test catalogs are
   synthetic files committed under `tests/SkyCD.Plugin.FileFormat.AdvancedDiskCatalog.Tests/Fixtures`,
   so running the tests needs no Advanced Disk Catalog installation.
-
-Licensed under [MIT](LICENSE).
