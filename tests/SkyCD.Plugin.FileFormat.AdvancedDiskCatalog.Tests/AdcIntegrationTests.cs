@@ -70,7 +70,7 @@ public sealed class AdcIntegrationTests
         var documents = new List<CatalogDocument>();
         await foreach (var record in records)
         {
-            documents.Add(Assert.IsType<CatalogDocument>(import.Invoke(null, [record])));
+            documents.Add(Assert.IsType<CatalogDocument>(import.Invoke(null, [record, null])));
         }
 
         return documents;

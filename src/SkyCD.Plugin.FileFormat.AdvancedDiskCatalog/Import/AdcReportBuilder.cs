@@ -106,7 +106,7 @@ public static class AdcReportBuilder
         return new CatalogRecord(mediaId, name, CatalogRecordKind.Media)
         {
             Size = 0,
-            Properties = properties
+            Properties = new SkyCD.SDK.Properties.PropertiesCollection(properties)
         };
     }
 
@@ -159,7 +159,7 @@ public static class AdcReportBuilder
         {
             ParentId = parentId,
             Size = item.SizeBytes <= long.MaxValue ? (long)item.SizeBytes : 0,
-            Properties = properties
+            Properties = new SkyCD.SDK.Properties.PropertiesCollection(properties)
         };
     }
 
