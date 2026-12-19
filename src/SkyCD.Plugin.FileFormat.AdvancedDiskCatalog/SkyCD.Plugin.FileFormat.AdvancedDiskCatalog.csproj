@@ -9,8 +9,8 @@
         <Nullable>enable</Nullable>
         <Company>SkyCD</Company>
         <Authors>SkyCD</Authors>
-        <AssemblyTitle>Advanced Disk Catalog Import</AssemblyTitle>
-        <Description>Read-only import of ElcomSoft Advanced Disk Catalog databases (*.cat, *.adc), including volumes, folder and file hierarchy, comments and categories.</Description>
+        <AssemblyTitle>Advanced Disk Catalog Fileformats (readonly)</AssemblyTitle>
+        <Description>Read-only support for ElcomSoft Advanced Disk Catalog databases (*.cat, *.adc), including volumes, folder and file hierarchy, comments and categories.</Description>
     </PropertyGroup>
     <PropertyGroup>
         <Version>0.1.2</Version>

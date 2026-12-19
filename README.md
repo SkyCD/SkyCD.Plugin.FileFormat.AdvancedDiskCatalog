@@ -4,7 +4,7 @@
 [![Downloads](https://img.shields.io/github/downloads/SkyCD/SkyCD.Plugin.FileFormat.AdvancedDiskCatalog/total?style=flat-square)](https://github.com/SkyCD/SkyCD.Plugin.FileFormat.AdvancedDiskCatalog/releases)
 [![SkyCD v3.0+](https://img.shields.io/badge/SkyCD-v3.0%2B-blue?style=flat-square)](https://github.com/SkyCD/SkyCD/releases)
 
-# Advanced Disk Catalog
+# Advanced Disk Catalog Fileformats (readonly)
 
 This plugin lets SkyCD open the catalogs written by
 [ElcomSoft Advanced Disk Catalog](https://web.archive.org/web/20160419232620/https://www.elcomsoft.com/adc.html),
@@ -19,7 +19,7 @@ only: SkyCD never changes the original file and cannot save this format back.
 ### From the SkyCD marketplace (recommended)
 
 1. Open SkyCD and go to **Options → Plugins**.
-2. Search for "Advanced Disk Catalog" in the marketplace and choose **Install**.
+2. Search for "Advanced Disk Catalog Fileformats (readonly)" in the marketplace and choose **Install**.
 3. SkyCD activates the plugin; restart is not required.
 
 ### Manual installation
