@@ -1,4 +1,5 @@
 using System;
+using SkyCD.SDK.Models;
 using System.Collections.Generic;
 using System.Globalization;
 using SkyCD.SDK.Capabilities.Catalog;
@@ -24,7 +25,7 @@ public static class AdcReportBuilder
     {
         ArgumentNullException.ThrowIfNull(catalog);
 
-        var records = new List<CatalogRecord>(
+        var records = new List<CatalogItem>(
             catalog.Volumes.Count + catalog.Items.Count);
         var categoryNames = new Dictionary<uint, string>(catalog.Categories.Count);
         foreach (var category in catalog.Categories)
@@ -79,7 +80,7 @@ public static class AdcReportBuilder
         return new AdcReportDocument(records, summary);
     }
 
-    private static CatalogRecord BuildVolumeRow(AdcVolume volume, string mediaId)
+    private static CatalogItem BuildVolumeRow(AdcVolume volume, string mediaId)
     {
         var properties = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
         {
@@ -103,14 +104,14 @@ public static class AdcReportBuilder
             ? $"Volume {volume.VolumeId.ToString(CultureInfo.InvariantCulture)}"
             : volume.Label;
 
-        return new CatalogRecord(mediaId, name, CatalogRecordKind.Media)
+        return new CatalogItem(mediaId, name, CatalogItemKind.Media)
         {
             Size = 0,
             Properties = new SkyCD.SDK.Properties.PropertiesCollection(properties)
         };
     }
 
-    private static CatalogRecord BuildItemRow(
+    private static CatalogItem BuildItemRow(
         AdcItem item,
         string nodeId,
         string parentId,
@@ -154,8 +155,8 @@ public static class AdcReportBuilder
         AddTimestamp(properties, "AdcAccessedUtc", item.AccessedFileTime);
         WriteProperties(properties, item.Properties);
 
-        var kind = item.Kind == AdcItemKind.Folder ? CatalogRecordKind.Folder : CatalogRecordKind.File;
-        return new CatalogRecord(nodeId, item.Name, kind)
+        var kind = item.Kind == AdcItemKind.Folder ? CatalogItemKind.Folder : CatalogItemKind.File;
+        return new CatalogItem(nodeId, item.Name, kind)
         {
             ParentId = parentId,
             Size = item.SizeBytes <= long.MaxValue ? (long)item.SizeBytes : 0,
