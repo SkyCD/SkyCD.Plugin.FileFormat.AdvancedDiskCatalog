@@ -1,4 +1,6 @@
+using SkyCD.Testing;
 using System;
+using SkyCD.SDK.Models;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -22,8 +24,11 @@ public sealed class AdcCheckedInFixtureTests
     [Fact]
     public async Task ReadAsync_ProjectsHierarchyAndSummary()
     {
-        var (records, metadata) = plugin.ReadAsync(FixturePath("nested.cat"));
-        var byId = new Dictionary<string, CatalogRecord>();
+        using var catalog = new InMemoryCatalogRepository();
+        await plugin.ReadAsync(FixturePath("nested.cat"), catalog);
+        var records = catalog.Items.GetAll();
+        var metadata = catalog.Properties;
+        var byId = new Dictionary<string, CatalogItem>();
         await foreach (var record in records)
         {
             byId.Add(record.Id, record);
@@ -56,7 +61,7 @@ public sealed class AdcCheckedInFixtureTests
         Assert.Empty(document.Summary.SkippedReasons);
 
         var rowsById = document.Records.ToDictionary(row => row.Id);
-        var media = document.Records.Where(row => row.Kind == CatalogRecordKind.Media).ToList();
+        var media = document.Records.Where(row => row.Kind == CatalogItemKind.Media).ToList();
         var expectedVolumes = fixture.GetProperty("volumes").EnumerateArray().ToList();
         Assert.Equal(expectedVolumes.Count, media.Count);
         Assert.Equal(expectedVolumes.Count, document.Summary.VolumeCount);
@@ -100,7 +105,7 @@ public sealed class AdcCheckedInFixtureTests
         {
             var id = expected.GetProperty("id").GetUInt32().ToString();
             var row = Assert.Single(document.Records, candidate =>
-                candidate.Kind is CatalogRecordKind.File or CatalogRecordKind.Folder &&
+                candidate.Kind is CatalogItemKind.File or CatalogItemKind.Folder &&
                 candidate.Properties["AdcItemId"]?.ToString() == id);
             var properties = row.Properties;
 
@@ -162,13 +167,8 @@ public sealed class AdcCheckedInFixtureTests
             Assert.False(plugin.CanHandleContent(detectionStream, Path.GetFileName(fixtureName)));
         }
 
-        var (records, _) = plugin.ReadAsync(FixturePath(fixtureName));
-        var exception = await Record.ExceptionAsync(async () =>
-        {
-            await foreach (var record in records)
-            {
-            }
-        });
+        using var catalog = new InMemoryCatalogRepository();
+        var exception = await Record.ExceptionAsync(() => plugin.ReadAsync(FixturePath(fixtureName), catalog));
         Assert.NotNull(exception);
         Assert.Contains(expectedError, exception.Message);
     }
@@ -220,8 +220,8 @@ public sealed class AdcCheckedInFixtureTests
     }
 
     private static string PathOf(
-        CatalogRecord row,
-        Dictionary<string, CatalogRecord> rowsById)
+        CatalogItem row,
+        Dictionary<string, CatalogItem> rowsById)
     {
         var segments = new List<string> { row.Name };
         var parentId = row.ParentId;

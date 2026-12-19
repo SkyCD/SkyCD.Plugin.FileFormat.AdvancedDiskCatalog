@@ -1,3 +1,4 @@
+using SkyCD.Testing;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -64,8 +65,10 @@ public sealed class AdcIntegrationTests
         using var workspace = new TestWorkspace();
         var path = Path.Combine(workspace.Root, "catalog.cat");
         await File.WriteAllBytesAsync(path, payload);
-        var (records, _) = new AdcPlugin().ReadAsync(path);
-        var projection = Type.GetType("SkyCD.Core.Catalog.CatalogRecordProjection, SkyCD.Core", throwOnError: true)!;
+        using var catalog = new InMemoryCatalogRepository();
+        await new AdcPlugin().ReadAsync(path, catalog);
+        var records = catalog.Items.GetAll();
+        var projection = Type.GetType("SkyCD.Core.Catalog.CatalogItemProjection, SkyCD.Core", throwOnError: true)!;
         var import = projection.GetMethod("Import", BindingFlags.Public | BindingFlags.Static)!;
         var documents = new List<CatalogDocument>();
         await foreach (var record in records)
