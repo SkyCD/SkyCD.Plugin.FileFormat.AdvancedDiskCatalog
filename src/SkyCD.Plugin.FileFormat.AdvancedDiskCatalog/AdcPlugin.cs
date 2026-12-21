@@ -1,14 +1,17 @@
 using System;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Database.Catalog;
+using SkyCD.SDK.Database.Catalog.Items;
 using System.IO;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
-using SkyCD.SDK.Capabilities.Catalog;
+
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.FileFormats;
+using SkyCD.SDK.FileFormats;
+using SkyCD.SDK.FileFormats.Detection;
+using SkyCD.SDK.FileFormats.Reading;
 using SkyCD.Plugin.FileFormat.AdvancedDiskCatalog.Import;
 using SkyCD.Plugin.FileFormat.AdvancedDiskCatalog.Parsing;
 
@@ -23,7 +26,7 @@ namespace SkyCD.Plugin.FileFormat.AdvancedDiskCatalog;
 /// recognized from their DER-encoded PKCS#7 SignedData header and rejected before format parsing.
 /// The decoder is documented in <c>FORMAT.md</c>.
 /// </remarks>
-public sealed class AdcPlugin : IFileReader, IContentAwareFileFormatCapability
+public sealed class AdcPlugin : IFileReaderCapability, IContentAwareFileFormatCapability
 {
     public FileFormatDescriptor SupportedFormat =>
         new(
