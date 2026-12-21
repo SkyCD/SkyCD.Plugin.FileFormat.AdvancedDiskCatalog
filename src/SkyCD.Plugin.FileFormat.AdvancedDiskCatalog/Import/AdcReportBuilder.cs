@@ -1,8 +1,8 @@
 using System;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Database.Catalog.Items;
 using System.Collections.Generic;
 using System.Globalization;
-using SkyCD.SDK.Capabilities.Catalog;
+
 using SkyCD.Plugin.FileFormat.AdvancedDiskCatalog.Models;
 
 namespace SkyCD.Plugin.FileFormat.AdvancedDiskCatalog.Import;
@@ -107,7 +107,7 @@ public static class AdcReportBuilder
         return new CatalogItem(mediaId, name, CatalogItemKind.Media)
         {
             Size = 0,
-            Properties = new SkyCD.SDK.Properties.PropertiesCollection(properties)
+            Properties = new SkyCD.SDK.Database.Catalog.Properties.PropertiesCollection(properties)
         };
     }
 
@@ -160,7 +160,7 @@ public static class AdcReportBuilder
         {
             ParentId = parentId,
             Size = item.SizeBytes <= long.MaxValue ? (long)item.SizeBytes : 0,
-            Properties = new SkyCD.SDK.Properties.PropertiesCollection(properties)
+            Properties = new SkyCD.SDK.Database.Catalog.Properties.PropertiesCollection(properties)
         };
     }
 
